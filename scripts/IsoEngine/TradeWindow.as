@@ -925,7 +925,7 @@ package IsoEngine
                   }
                   if(item.type == 1)
                   {
-                     _locAmountNeeded_ = GD.waterNeed - GD.Caravans[0].water - _locWaterFromFood_;
+                     _locAmountNeeded_ = FinalWaterNeed();
                      _locAmountNeeded_ = Math.min(_locAmountNeeded_,calculator.max);
                      _locAmountNeeded_ = Math.max(_locAmountNeeded_,Math.min(1,calculator.max));
                   }
