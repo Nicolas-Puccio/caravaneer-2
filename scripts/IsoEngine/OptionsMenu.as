@@ -17,6 +17,8 @@ package IsoEngine
       
       public var confirmExitDialogue:*;
       
+      public var confirmCustomTownDialogue:*;
+      
       public var buttons:*;
       
       public function OptionsMenu(param1:*)
@@ -109,22 +111,47 @@ package IsoEngine
          confirmExitDialogue.setText(Texts.fetch(5637,GD.Caravans[0].People[0].gender).toUpperCase());
          confirmExitDialogue.visible = false;
          addChild(confirmExitDialogue);
+
+         confirmCustomTownDialogue = new YesNoDialogue();
+         confirmCustomTownDialogue.visible = false;
+         confirmExitDialogue.onCancel = function():*
+         {
+            confirmExitDialogue.visible = false;
+         };
+         addChild(confirmCustomTownDialogue);
       }
 
       public function addCustomTown() {//-should move this code to GD?
-         var errorText : * = "";
-
-         var distanceToClosestTown : * = 1000000
-         var townPresetIndex : *
+         var towns : * = [];
+         var townPresetIndex : *;
          for(townPresetIndex in Presets.town_presets[0])
          {
-            var townPreset = Presets.town_presets[0][townPresetIndex]
-            var distance : * = Math.abs(GD.Caravans[0].x - townPreset.x) + Math.abs(GD.Caravans[0].y - townPreset.y)
-            if(distance < distanceToClosestTown)
+            var townPreset = Presets.town_presets[0][townPresetIndex];
+            var distance : * = Math.abs(GD.Caravans[0].x - townPreset.x) + Math.abs(GD.Caravans[0].y - townPreset.y);
+            var industries : * = townPreset.possibleIndustries ? townPreset.possibleIndustries : [];
+            //+-HERE ALSO ADD THE ACTUAL INDUSTRIES
+            var industryIndex : *;
+            for(industryIndex in townPreset.industries)
             {
-               distanceToClosestTown = distance
+               industries.push(townPreset.industries[industryIndex].type);
             }
+
+            towns.push({
+               index: townPresetIndex,
+               distance: distance,
+               name: Texts.fetch(townPreset.name),
+               industries: industries
+            })
          }
+         towns.sort(function(a, b) {
+            return a.distance - b.distance
+         })
+         var possibleIndustries : * = towns[0].industries.concat(towns[1].industries, towns[2].industries, towns[3].industries).filter(function(item:*, index:int, arr:Array):Boolean {
+            return arr.indexOf(item) == index;
+         });
+         var closestTownNames : * = towns[0].name + ", " + towns[1].name + ", " + towns[2].name+ ", " + towns[3].name
+         confirmExitDialogue.setText("town will have the industries of the following 4 towns\n\n" + closestTownNames)
+         //300 250 for industries list scrollableArea
 
 
          var slaveCount : * = 0
@@ -135,8 +162,9 @@ package IsoEngine
                slaveCount++;
          }
 
-         trace("distance: " + distanceToClosestTown)
-         if(distanceToClosestTown < 1000)
+         var errorText : * = "";
+         trace("distance: " + towns[0].distance)
+         if(towns[0].distance < 1000)
          {
             trace("too close, canceling");
             errorText += "you are too close to another town.\n";
@@ -152,62 +180,66 @@ package IsoEngine
             errorText += "you need 5.000.000 €\n";
          }
 
-         if(errorText !== "")
+         if(errorText !== "") //- should use YesNoDialogue
          {
-            GD.QuickDialogue(errorText);
+            GD.QuickDialogue(errorText);//+-------------------------------------------------------------
             return;
          }
 
-         var index:* = Presets.town_presets[0].length;
-         loadSaveDialogue.nameWriter.txt.text = "before town"+index
-         loadSaveDialogue.doSave()
+         confirmExitDialogue.visible = true;
+         confirmExitDialogue.onApprove = function():*
+         {
+            var index:* = Presets.town_presets[0].length;
+            loadSaveDialogue.nameWriter.txt.text = "before town"+index
+            loadSaveDialogue.doSave()
 
-         GD.Caravans[0].money -= 5000000;
+            GD.Caravans[0].money -= 5000000;
 
-         GD.parent.setLocation(index, {
-            "name":1,
-            "x":GD.Caravans[0].x,
-            "y":GD.Caravans[0].y,
-            "population":0,
-            "obligatoryPeople":[],
-            "allowsSlaves":false,
-            "locations":[{
-               "x":300,
-               "y":160,
-               "category":1,
-               "subCategory":5,
-               "symbol":18,
-               "visible":true,
-               "name":7007
-               },{
-               "x":225,
-               "y":160,
-               "category":1,
-               "subCategory":1,
-               "symbol":1,
-               "visible":true,
-               "name":1267,
-               "margin":1
-            }],
-            "industries":[],
-            "possibleIndustries":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46],
-            "cantExpandStorage":false,
-            "noPeopleToHire":true,
-            "storyOnly":false,
-            "defaultStorage":0,
-            "constantPopulation":false,
-            "storagePrice":800,
-            "tax":0.2,
-            "electricityPrice":2,
-            "noticeability":1000
-         }, true);
-         GD.Towns[index] = new Town(index,GD);
-         GD.Towns[index].altName = "town"+index;
+            GD.parent.setLocation(index, {
+               "name":1,
+               "x":GD.Caravans[0].x,
+               "y":GD.Caravans[0].y,
+               "population":0,
+               "obligatoryPeople":[],
+               "allowsSlaves":false,
+               "locations":[{
+                  "x":300,
+                  "y":160,
+                  "category":1,
+                  "subCategory":5,
+                  "symbol":18,
+                  "visible":true,
+                  "name":7007
+                  },{
+                  "x":225,
+                  "y":160,
+                  "category":1,
+                  "subCategory":1,
+                  "symbol":1,
+                  "visible":true,
+                  "name":1267,
+                  "margin":1
+               }],
+               "industries":[],
+               "possibleIndustries":possibleIndustries,
+               "cantExpandStorage":false,
+               "noPeopleToHire":true,
+               "storyOnly":false,
+               "defaultStorage":0,
+               "constantPopulation":false,
+               "storagePrice":800,
+               "tax":0.2,
+               "electricityPrice":2,
+               "noticeability":1000
+            }, true);
+            GD.Towns[index] = new Town(index,GD);
+            GD.Towns[index].altName = "town"+index;
 
-         loadSaveDialogue.nameWriter.txt.text = "town"+index
-         loadSaveDialogue.doSave()
-         loadSaveDialogue.update(false)
-         loadSaveDialogue.normalAction()
+            loadSaveDialogue.nameWriter.txt.text = "town"+index
+            loadSaveDialogue.doSave()
+            loadSaveDialogue.update(false)
+            loadSaveDialogue.normalAction()
+         };
       }
       
       public function remove() : *
@@ -229,6 +261,8 @@ package IsoEngine
          confirmExitDialogue = null;
          loadSaveDialogue.remove();
          loadSaveDialogue = null;
+         confirmCustomTownDialogue.remove();
+         confirmCustomTownDialogue = null;
          GD = null;
       }
    }

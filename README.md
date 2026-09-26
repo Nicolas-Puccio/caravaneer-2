@@ -45,7 +45,7 @@ This repository contains a modified version of [Caravaneer 2](https://store.stea
 
 - **More and better mercenaries available for hire**: Added +1 to the amount of mercenaries in a town, mercenaries won't spawn with agi/str below 4.
 
-- **Create new towns**: Work in progress (press the RED BUTTON while on the map mode).
+- **Create new towns**: WIP. Create a new town anywhere, with the industries of the surrounding area.
 
 - **Create new caravans**: select what cargo to transport and what town to, the caravan will permanently travel back and forth as a regular caravan.
 
@@ -84,6 +84,7 @@ This repository contains a modified version of [Caravaneer 2](https://store.stea
 	- Silos and Kevin's house moved slightly off the main road.
 	- Animals no longer spawn as extremely young or elderly.
 	- Disabled fullscreen (scaling is broken and looks ugly).
+	- Cows and Sheeps speed increased, plus they can carry cargo and carts.
 	- Navigation Screen
 		- Auto invert when selecting GO.
 		- Display ID of towns
@@ -137,8 +138,6 @@ In order to put undesired items at the bottom of trade window need to add the ID
 6. Industry QOL UI changes (expenses total? days to break even).
 7. Allow for base stat improvement during gameplay. (4 books, one for each stat, +1, limit 10, usable on any caravan member)
 8. Hotkey for trade window. (take all, confirm trade)
-9. New Town available industries depend on 5x closest towns (display them in UI, proper sqrt calculation)
-
 
 
 ## Log
